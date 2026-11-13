@@ -33,65 +33,75 @@
   --qq-mark-fg: #ffffff;
 
   // Excalidraw's own chrome variables, mapped from the design system.
-  --ui-font: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI",
-    sans-serif;
+  //
+  // Declared on `&, &.theme--dark` on purpose. Upstream sets its dark values on
+  // `.excalidraw.theme--dark`, which outranks a plain `.excalidraw`, so a mapping
+  // declared only here would lose in Carbon Dark and the chrome would fall back
+  // to upstream's violet primary, blue selection and #232329 islands. At equal
+  // specificity this file, imported last, wins; the `--qq-*` tokens the mapping
+  // reads are what change per theme.
+  &,
+  &.theme--dark {
+    --ui-font: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI",
+      sans-serif;
 
-  --island-bg-color: var(--qq-surface);
-  --default-bg-color: var(--qq-surface);
-  --input-bg-color: var(--qq-surface);
-  --popup-bg-color: var(--qq-surface);
-  --popup-secondary-bg-color: var(--qq-surface-subtle);
-  --input-hover-bg-color: var(--qq-surface-subtle);
+    --island-bg-color: var(--qq-surface);
+    --default-bg-color: var(--qq-surface);
+    --input-bg-color: var(--qq-surface);
+    --popup-bg-color: var(--qq-surface);
+    --popup-secondary-bg-color: var(--qq-surface-subtle);
+    --input-hover-bg-color: var(--qq-surface-subtle);
 
-  --color-surface-lowest: #ffffff;
-  --color-surface-low: var(--qq-surface-subtle);
-  --color-surface-mid: var(--qq-surface-subtle);
-  --color-surface-high: var(--qq-surface-active);
-  --color-on-surface: var(--qq-ink);
-  --text-primary-color: var(--qq-ink);
-  --color-muted: var(--qq-text-muted);
+    --color-surface-lowest: #ffffff;
+    --color-surface-low: var(--qq-surface-subtle);
+    --color-surface-mid: var(--qq-surface-subtle);
+    --color-surface-high: var(--qq-surface-active);
+    --color-on-surface: var(--qq-ink);
+    --text-primary-color: var(--qq-ink);
+    --color-muted: var(--qq-text-muted);
 
-  --default-border-color: var(--qq-hairline);
-  --dialog-border-color: var(--qq-hairline);
-  --input-border-color: var(--qq-hairline);
-  --color-border-outline-variant: var(--qq-hairline-strong);
-  --avatar-border-color: var(--qq-hairline);
-  --keybinding-color: var(--qq-text-muted);
+    --default-border-color: var(--qq-hairline);
+    --dialog-border-color: var(--qq-hairline);
+    --input-border-color: var(--qq-hairline);
+    --color-border-outline-variant: var(--qq-hairline-strong);
+    --avatar-border-color: var(--qq-hairline);
+    --keybinding-color: var(--qq-text-muted);
 
-  --color-primary: var(--qq-ink);
-  --color-primary-darker: #000000;
-  --color-primary-darkest: #000000;
-  --color-primary-light: var(--qq-surface-active);
-  --color-primary-light-darker: var(--qq-hairline);
-  --color-primary-hover: #333333;
-  --color-brand-hover: #333333;
-  --color-brand-active: #000000;
-  --color-surface-primary-container: var(--qq-surface-active);
-  --color-on-primary-container: var(--qq-ink);
-  --color-logo-icon: var(--qq-ink);
-  --color-logo-text: var(--qq-ink);
-  --color-selection: var(--qq-ink);
-  --select-highlight-color: var(--qq-ink);
-  --focus-highlight-color: var(--qq-ink);
-  --color-slider-track: var(--qq-hairline);
-  --color-slider-thumb: var(--qq-ink);
+    --color-primary: var(--qq-ink);
+    --color-primary-darker: #000000;
+    --color-primary-darkest: #000000;
+    --color-primary-light: var(--qq-surface-active);
+    --color-primary-light-darker: var(--qq-hairline);
+    --color-primary-hover: #333333;
+    --color-brand-hover: #333333;
+    --color-brand-active: #000000;
+    --color-surface-primary-container: var(--qq-surface-active);
+    --color-on-primary-container: var(--qq-ink);
+    --color-logo-icon: var(--qq-ink);
+    --color-logo-text: var(--qq-ink);
+    --color-selection: var(--qq-ink);
+    --select-highlight-color: var(--qq-ink);
+    --focus-highlight-color: var(--qq-ink);
+    --color-slider-track: var(--qq-hairline);
+    --color-slider-thumb: var(--qq-ink);
 
-  --button-hover-bg: var(--qq-surface-active);
-  --button-active-bg: var(--qq-surface-active);
-  --button-active-border: var(--qq-ink);
+    --button-hover-bg: var(--qq-surface-active);
+    --button-active-bg: var(--qq-surface-active);
+    --button-active-border: var(--qq-ink);
 
-  // --- shape ---------------------------------------------------------------
-  --border-radius-md: 4px;
-  --border-radius-lg: 6px;
-  --qq-radius-tool: 4px;
-  --qq-radius-bar: 8px;
+    // --- shape ---------------------------------------------------------------
+    --border-radius-md: 4px;
+    --border-radius-lg: 6px;
+    --qq-radius-tool: 4px;
+    --qq-radius-bar: 8px;
 
-  --default-button-size: 1.75rem;
-  --default-icon-size: 1rem;
-  --lg-button-size: 2rem;
-  --lg-icon-size: 1rem;
+    --default-button-size: 1.75rem;
+    --default-icon-size: 1rem;
+    --lg-button-size: 2rem;
+    --lg-icon-size: 1rem;
 
-  --shadow-island: var(--qq-shadow-card);
+    --shadow-island: var(--qq-shadow-card);
+  }
 
   // --- toolbar -------------------------------------------------------------
   .App-toolbar {
