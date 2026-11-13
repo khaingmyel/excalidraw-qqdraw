@@ -298,3 +298,6 @@ export { getDataURL } from "./data/blob";
 export { isElementLink } from "./element/elementLink";
 
 export { setCustomTextMetricsProvider } from "./element/textMeasurements";
+
+/** Identifies which fork/build is running; handy when debugging a page. */
+export const EXCALIDRAW_FORK = "qqdraw-fork-excalidraw-0.18.1";

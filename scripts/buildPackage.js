@@ -1,5 +1,5 @@
 const path = require("path");
-const { build } = require("esbuild");
+const { build, context } = require("esbuild");
 const { sassPlugin } = require("esbuild-sass-plugin");
 const { parseEnvVariables } = require("../packages/excalidraw/env.cjs");
 
@@ -35,45 +35,43 @@ const getConfig = (outdir) => ({
   },
 });
 
-function buildDev(config) {
-  return build({
-    ...config,
-    sourcemap: true,
-    define: {
-      "import.meta.env": JSON.stringify(ENV_VARS.development),
-    },
-  });
-}
-
-function buildProd(config) {
-  return build({
-    ...config,
-    minify: true,
-    define: {
-      "import.meta.env": JSON.stringify(ENV_VARS.production),
-    },
-  });
-}
-
-const createESMRawBuild = async () => {
+const createESMRawBuild = async ({ watch }) => {
   const chunksConfig = {
     entryPoints: ["index.tsx", "**/*.chunk.ts"],
     entryNames: "[name]",
   };
 
-  // development unminified build with source maps
-  await buildDev({
+  const devConfig = {
     ...getConfig("dist/dev"),
     ...chunksConfig,
-  });
+    sourcemap: true,
+    define: {
+      "import.meta.env": JSON.stringify(ENV_VARS.development),
+    },
+  };
 
-  // production minified buld without sourcemaps
-  await buildProd({
+  const prodConfig = {
     ...getConfig("dist/prod"),
     ...chunksConfig,
-  });
+    minify: true,
+    define: {
+      "import.meta.env": JSON.stringify(ENV_VARS.production),
+    },
+  };
+
+  if (watch) {
+    // Only the dev bundle is rebuilt while watching; `next dev` resolves the
+    // "development" condition. Run `yarn build:package` for a prod build.
+    const ctx = await context(devConfig);
+    await ctx.watch();
+    console.log("[qqdraw] watching packages/excalidraw → dist/dev");
+    return;
+  }
+
+  await build(devConfig);
+  await build(prodConfig);
 };
 
 (async () => {
-  await createESMRawBuild();
+  await createESMRawBuild({ watch: process.argv.includes("--watch") });
 })();
