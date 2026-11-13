@@ -36,11 +36,7 @@ export const SelectionIcon = createIcon(
       strokeDasharray="2.6 2.8"
       opacity="0.45"
     />
-    <path
-      d="M9 8.5l7 3.1-3.1 1.1-1.1 3.1z"
-      fill="currentColor"
-      stroke="none"
-    />
+    <path d="M9 8.5l7 3.1-3.1 1.1-1.1 3.1z" fill="currentColor" stroke="none" />
   </g>,
   qqIconProps,
 );
@@ -144,6 +140,35 @@ export const laserPointerToolIcon = createIcon(
     <circle cx="12" cy="12" r="2.5" />
     <path d="M12 3.8v2.3M12 17.9v2.3M3.8 12h2.3M17.9 12h2.3" />
     <path d="M6.2 6.2l1.6 1.6M16.2 16.2l1.6 1.6M17.8 6.2l-1.6 1.6M7.8 16.2l-1.6 1.6" />
+  </g>,
+  qqIconProps,
+);
+
+/**
+ * The three canvas backgrounds, drawn as one frame plus a texture, so the set
+ * reads as "same surface, different lattice" rather than as three tools.
+ * Shared with the tool icons above: 24×24, stroke-only, 1.6 weight.
+ */
+export const CanvasPlainIcon = createIcon(
+  <rect x="3.75" y="4.75" width="16.5" height="14.5" rx="3.25" />,
+  qqIconProps,
+);
+
+export const CanvasDotsIcon = createIcon(
+  <g>
+    <rect x="3.75" y="4.75" width="16.5" height="14.5" rx="3.25" />
+    <circle cx="9.3" cy="9.3" r="1.3" fill="currentColor" stroke="none" />
+    <circle cx="14.7" cy="9.3" r="1.3" fill="currentColor" stroke="none" />
+    <circle cx="9.3" cy="14.7" r="1.3" fill="currentColor" stroke="none" />
+    <circle cx="14.7" cy="14.7" r="1.3" fill="currentColor" stroke="none" />
+  </g>,
+  qqIconProps,
+);
+
+export const CanvasGridIcon = createIcon(
+  <g>
+    <rect x="3.75" y="4.75" width="16.5" height="14.5" rx="3.25" />
+    <path d="M9.4 6.4v11.2M14.6 6.4v11.2M6.1 9.4h11.8M6.1 14.6h11.8" />
   </g>,
   qqIconProps,
 );

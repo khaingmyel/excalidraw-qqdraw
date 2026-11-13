@@ -55,6 +55,7 @@ import { TTDDialog } from "./TTDDialog/TTDDialog";
 import { Stats } from "./Stats";
 import { actionToggleStats } from "../actions";
 import ElementLinkDialog from "./ElementLinkDialog";
+import { CanvasGridSwatch } from "../qqdraw/CanvasGridSwatch";
 
 import "./LayerUI.scss";
 import "./Toolbar.scss";
@@ -105,6 +106,8 @@ const DefaultMainMenu: React.FC<{
       <MainMenu.Separator />
       <MainMenu.DefaultItems.ToggleTheme />
       <MainMenu.DefaultItems.ChangeCanvasBackground />
+      {/* qqdraw: plain / dots / grid, right beside the surface colour. */}
+      <CanvasGridSwatch />
     </MainMenu>
   );
 };

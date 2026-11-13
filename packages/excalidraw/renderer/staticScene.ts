@@ -13,7 +13,7 @@ import {
 } from "../element/typeChecks";
 import { renderElement } from "../renderer/renderElement";
 import { createPlaceholderEmbeddableLabel } from "../element/embeddable";
-import type { StaticCanvasAppState, Zoom } from "../types";
+import type { GridStyle, StaticCanvasAppState, Zoom } from "../types";
 import type {
   ElementsMap,
   ExcalidrawFrameLikeElement,
@@ -32,11 +32,67 @@ import { bootstrapCanvas, getNormalizedCanvasDimensions } from "./helpers";
 import { throttleRAF } from "../utils";
 import { getBoundTextElement } from "../element/textElement";
 import { isElementLink } from "../element/elementLink";
+import { CANVAS_GRID } from "../qqdraw/canvas-grid";
 
-const GridLineColor = {
-  Bold: "#dddddd",
-  Regular: "#e5e5e5",
-} as const;
+/**
+ * qqdraw: a dot lattice instead of rules.
+ *
+ * One path for the regular dots and one for the emphasis dots, each filled
+ * once. A dot grid is thousands of arcs, so filling per dot would cost far more
+ * than the two composites a line grid needs.
+ */
+const strokeDotGrid = (
+  context: CanvasRenderingContext2D,
+  gridSize: number,
+  gridStep: number,
+  scrollX: number,
+  scrollY: number,
+  zoom: Zoom,
+  width: number,
+  height: number,
+) => {
+  const offsetX = (scrollX % gridSize) - gridSize;
+  const offsetY = (scrollY % gridSize) - gridSize;
+
+  // Zoomed out, the fine lattice reads as noise; keep only the emphasis dots.
+  const showFine = gridSize * zoom.value >= CANVAS_GRID.minFineCell;
+  const boldEvery = gridStep > 1 ? gridStep * gridSize : 0;
+
+  const paint = (onlyBold: boolean, color: string, radius: number) => {
+    context.fillStyle = color;
+    context.beginPath();
+
+    for (let x = offsetX; x < offsetX + width + gridSize * 2; x += gridSize) {
+      const boldX = boldEvery > 0 && Math.round(x - scrollX) % boldEvery === 0;
+
+      for (
+        let y = offsetY;
+        y < offsetY + height + gridSize * 2;
+        y += gridSize
+      ) {
+        const bold =
+          boldX || (boldEvery > 0 && Math.round(y - scrollY) % boldEvery === 0);
+        if (bold !== onlyBold) {
+          continue;
+        }
+
+        // `moveTo` before each arc keeps the subpaths disjoint; without it the
+        // fill joins every dot into one continuous shape.
+        context.moveTo(x + radius, y);
+        context.arc(x, y, radius, 0, Math.PI * 2);
+      }
+    }
+
+    context.fill();
+  };
+
+  context.save();
+  if (showFine) {
+    paint(false, CANVAS_GRID.dot, CANVAS_GRID.dotRadius / zoom.value);
+  }
+  paint(true, CANVAS_GRID.dot, CANVAS_GRID.dotRadiusBold / zoom.value);
+  context.restore();
+};
 
 const strokeGrid = (
   context: CanvasRenderingContext2D,
@@ -49,7 +105,22 @@ const strokeGrid = (
   zoom: Zoom,
   width: number,
   height: number,
+  gridStyle: GridStyle,
 ) => {
+  if (gridStyle === "dots") {
+    strokeDotGrid(
+      context,
+      gridSize,
+      gridStep,
+      scrollX,
+      scrollY,
+      zoom,
+      width,
+      height,
+    );
+    return;
+  }
+
   const offsetX = (scrollX % gridSize) - gridSize;
   const offsetY = (scrollY % gridSize) - gridSize;
 
@@ -82,7 +153,7 @@ const strokeGrid = (
 
     context.beginPath();
     context.setLineDash(isBold ? [] : lineDash);
-    context.strokeStyle = isBold ? GridLineColor.Bold : GridLineColor.Regular;
+    context.strokeStyle = isBold ? CANVAS_GRID.lineBold : CANVAS_GRID.line;
     context.moveTo(x, offsetY - gridSize);
     context.lineTo(x, Math.ceil(offsetY + height + gridSize * 2));
     context.stroke();
@@ -101,7 +172,7 @@ const strokeGrid = (
 
     context.beginPath();
     context.setLineDash(isBold ? [] : lineDash);
-    context.strokeStyle = isBold ? GridLineColor.Bold : GridLineColor.Regular;
+    context.strokeStyle = isBold ? CANVAS_GRID.lineBold : CANVAS_GRID.line;
     context.moveTo(offsetX - gridSize, y);
     context.lineTo(Math.ceil(offsetX + width + gridSize * 2), y);
     context.stroke();
@@ -250,6 +321,7 @@ const _renderStaticScene = ({
       appState.zoom,
       normalizedWidth / appState.zoom.value,
       normalizedHeight / appState.zoom.value,
+      appState.gridStyle,
     );
   }
 

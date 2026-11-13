@@ -108,6 +108,7 @@ export const actionClearCanvas = register({
         gridSize: appState.gridSize,
         gridStep: appState.gridStep,
         gridModeEnabled: appState.gridModeEnabled,
+        gridStyle: appState.gridStyle,
         stats: appState.stats,
         pasteDialog: appState.pasteDialog,
         activeTool:

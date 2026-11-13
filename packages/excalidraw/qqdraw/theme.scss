@@ -157,6 +157,59 @@
     }
   }
 
+  // --- canvas grid swatch (menu) ------------------------------------------
+  // Upstream's `.buttonList` layout (flex row, radio hidden) is scoped under
+  // `.panelColumn`, so `ButtonIconSelect` renders as a stack of shrinking
+  // buttons anywhere else. This is the design system's segmented control
+  // instead: a hairline track with equal segments and a 3px inner pill.
+  .qqdraw-grid-swatch .buttonList {
+    display: flex;
+    gap: 2px;
+    padding: 2px;
+    border: 1px solid var(--qq-hairline);
+    border-radius: 5px;
+    background-color: var(--qq-surface-subtle);
+
+    label {
+      position: relative;
+      flex: 1 1 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 1.375rem;
+      border-radius: 3px;
+      color: var(--qq-text-secondary);
+      cursor: pointer;
+      transition:
+        background-color 120ms ease,
+        color 120ms ease;
+
+      &:hover {
+        color: var(--qq-ink);
+      }
+
+      &.active {
+        background-color: var(--qq-surface);
+        color: var(--qq-ink);
+        box-shadow: 0 1px 2px rgb(0 0 0 / 0.06);
+      }
+
+      // The radio is the control's semantics, not its look.
+      input[type="radio"] {
+        position: absolute;
+        width: 0;
+        height: 0;
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      svg {
+        width: 1rem;
+        height: 1rem;
+      }
+    }
+  }
+
   // --- welcome screen wordmark --------------------------------------------
   .qqdraw-logo {
     .qqdraw-logo__word {

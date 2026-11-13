@@ -204,6 +204,7 @@ export type StaticCanvasAppState = Readonly<
     selectedElementsAreBeingDragged: AppState["selectedElementsAreBeingDragged"];
     gridSize: AppState["gridSize"];
     gridStep: AppState["gridStep"];
+    gridStyle: AppState["gridStyle"];
     frameRendering: AppState["frameRendering"];
     currentHoveredFontFamily: AppState["currentHoveredFontFamily"];
     hoveredElementIds: AppState["hoveredElementIds"];
@@ -257,6 +258,14 @@ export type ObservedElementsAppState = {
   selectedLinearElementId: LinearElementEditor["elementId"] | null;
   croppingElementId: AppState["croppingElementId"];
 };
+
+/**
+ * qqdraw: the canvas grid can be drawn as upstream's dashed rules or as a
+ * dot lattice. A separate field rather than a third `gridModeEnabled` value,
+ * because grid mode still has to turn on and off on its own (the Ctrl+' shortcut
+ * and `gridMode` action both toggle it).
+ */
+export type GridStyle = "lines" | "dots";
 
 export interface AppState {
   contextMenu: {
@@ -383,6 +392,9 @@ export interface AppState {
   gridSize: number;
   gridStep: number;
   gridModeEnabled: boolean;
+  /** qqdraw: dashes (upstream's look) or dots. Only meaningful while
+   * `gridModeEnabled` is on. */
+  gridStyle: GridStyle;
   viewModeEnabled: boolean;
 
   /** top-most selected groups (i.e. does not include nested groups) */
