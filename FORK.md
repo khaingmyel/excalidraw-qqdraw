@@ -37,6 +37,7 @@ Keep this list current; it is the fastest way to see what a merge must preserve.
 | 2026-11-13 | `qqdraw/logo.tsx` | Welcome-screen mark + wordmark | Drops upstream branding from the editor surface |
 | 2026-11-13 | `packages/excalidraw/clients.ts` | `getClientColor` returns `collaborator.color.background` when supplied, before its hash fallback | Lets the host give each user one identity colour shared by the presence chip and the remote cursor (and the remote selection outline, which uses the same helper) |
 | 2026-11-13 | `shapes.tsx`, `components/Actions.tsx`, `components/LaserPointerButton.tsx`, `components/welcome-screen/WelcomeScreen.Center.tsx`, `index.tsx` | Re-point icon imports; mount `qqdraw/theme.scss` last | Wiring for the three entries above |
+| 2026-11-13 | `components/canvases/InteractiveCanvas.tsx` | Remote pointers are eased toward the last received position on an animation frame (`CURSOR_EASE_MS = 70`, snap beyond 220px, settle below 0.4px), instead of being drawn straight from the packet | Peers send ~25 packets/s, and drawing each one as a step makes cursors stutter. Easing turns a sparse feed into display-rate motion with no extra traffic. Smoothing runs in **scene** coordinates, so a local pan/zoom cannot drag the animation off target |
 
 ## Brand layer
 
