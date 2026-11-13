@@ -38,6 +38,8 @@ Keep this list current; it is the fastest way to see what a merge must preserve.
 | 2026-11-13 | `packages/excalidraw/clients.ts` | `getClientColor` returns `collaborator.color.background` when supplied, before its hash fallback | Lets the host give each user one identity colour shared by the presence chip and the remote cursor (and the remote selection outline, which uses the same helper) |
 | 2026-11-13 | `shapes.tsx`, `components/Actions.tsx`, `components/LaserPointerButton.tsx`, `components/welcome-screen/WelcomeScreen.Center.tsx`, `index.tsx` | Re-point icon imports; mount `qqdraw/theme.scss` last | Wiring for the three entries above |
 | 2026-11-13 | `components/canvases/InteractiveCanvas.tsx` | Remote pointers are eased toward the last received position on an animation frame (`CURSOR_EASE_MS = 70`, snap beyond 220px, settle below 0.4px), instead of being drawn straight from the packet | Peers send ~25 packets/s, and drawing each one as a step makes cursors stutter. Easing turns a sparse feed into display-rate motion with no extra traffic. Smoothing runs in **scene** coordinates, so a local pan/zoom cannot drag the animation off target |
+| 2026-11-13 | `qqdraw/cursors.ts` (new), `clients.ts` | `renderRemoteCursors` draws a glyph for the peer's active tool (arrow, hand, shape, I-beam, marker, eraser, frame…) instead of always drawing the arrow. The inline arrow drawing moved into `qqdraw/cursors.ts` | On a shared board the tool is most of the other person's intent, and the glyph costs nothing on the wire. Upstream's arrow stays the fallback for `selection`/`pointer` and for any tool we have no glyph for |
+| 2026-11-13 | `types.ts` | `CollaboratorPointer.tool` widened from `"pointer" \| "laser"` to `CollaboratorPointerTool` (a superset); `ExcalidrawProps.onPointerUpdate` widened to match | Lets the host report the armed tool so the cursor can wear it. Type-only: upstream hosts still send `"pointer"`/`"laser"` and render exactly as before |
 
 ## Brand layer
 
@@ -45,5 +47,6 @@ Everything visual that is ours lives in `packages/excalidraw/qqdraw/`, and follo
 
 - `qqdraw/theme.scss` **must stay the last CSS import in `index.tsx`**. Upstream component styles are emitted earlier in the same bundle, and our overrides win on equal specificity only because they come later. Import it earlier and the build still succeeds — the app just quietly looks like Excalidraw again.
 - Dark-mode values must be repeated under `&.theme--dark` in that file, because `.excalidraw.theme--dark` outranks the plain `.excalidraw` token block.
+- `qqdraw/cursors.ts` draws on the canvas rather than in the DOM, so it takes its colour from the caller instead of CSS variables. Keep it that way: the identity colour is per collaborator, and reading it from `--color-*` would give every cursor the same one.
 
-Editor behaviour is unchanged: no element, scene, history or collaboration code was touched. The collaboration layer still lives in the host app.
+Element, scene and history code is untouched. Collaboration behaviour is touched in two places, both listed above: remote pointers are eased locally, and a remote cursor wears the tool its owner reported. Neither changes what goes over the wire — the host app still owns the protocol.

@@ -68,10 +68,32 @@ export type Collaborator = Readonly<{
   isMuted?: boolean;
 }>;
 
+/**
+ * qqdraw: the peer's armed tool travels with its pointer so the cursor can wear
+ * it (see `qqdraw/cursors.ts`). Upstream only ever sends `pointer` or `laser`,
+ * and a host that sends nothing still gets upstream's arrow.
+ */
+export type CollaboratorPointerTool =
+  | "pointer"
+  | "laser"
+  | "selection"
+  | "hand"
+  | "rectangle"
+  | "diamond"
+  | "ellipse"
+  | "arrow"
+  | "line"
+  | "freedraw"
+  | "text"
+  | "image"
+  | "eraser"
+  | "frame"
+  | "embeddable";
+
 export type CollaboratorPointer = {
   x: number;
   y: number;
-  tool: "pointer" | "laser";
+  tool: CollaboratorPointerTool;
   /**
    * Whether to render cursor + username. Useful when you only want to render
    * laser trail.
@@ -506,7 +528,9 @@ export interface ExcalidrawProps {
   excalidrawAPI?: (api: ExcalidrawImperativeAPI) => void;
   isCollaborating?: boolean;
   onPointerUpdate?: (payload: {
-    pointer: { x: number; y: number; tool: "pointer" | "laser" };
+    // qqdraw: widened with `CollaboratorPointerTool` because the pointer we build
+    // above is a `CollaboratorPointer`. Upstream only ever emits pointer/laser.
+    pointer: { x: number; y: number; tool: CollaboratorPointerTool };
     button: "down" | "up";
     pointersMap: Gesture["pointers"];
   }) => void;
