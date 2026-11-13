@@ -35,6 +35,7 @@ Keep this list current; it is the fastest way to see what a merge must preserve.
 | 2026-11-13 | `qqdraw/icons.tsx` | Own toolbar icon set (24px grid, stroke-only, 1.6 weight) | qqdraw's chrome must not read as Excalidraw |
 | 2026-11-13 | `qqdraw/theme.scss` | Achromatic design tokens (per `docs/design-system.md`), glass 8px toolbar, 4px controls, Carbon Dark variants | qqdraw's chrome must not read as Excalidraw, and must match the app shell |
 | 2026-11-13 | `qqdraw/logo.tsx` | Welcome-screen mark + wordmark | Drops upstream branding from the editor surface |
+| 2026-11-13 | `packages/excalidraw/clients.ts` | `getClientColor` returns `collaborator.color.background` when supplied, before its hash fallback | Lets the host give each user one identity colour shared by the presence chip and the remote cursor (and the remote selection outline, which uses the same helper) |
 | 2026-11-13 | `shapes.tsx`, `components/Actions.tsx`, `components/LaserPointerButton.tsx`, `components/welcome-screen/WelcomeScreen.Center.tsx`, `index.tsx` | Re-point icon imports; mount `qqdraw/theme.scss` last | Wiring for the three entries above |
 
 ## Brand layer

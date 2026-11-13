@@ -29,6 +29,13 @@ export const getClientColor = (
   socketId: SocketId,
   collaborator: Collaborator | undefined,
 ) => {
+  // qqdraw: the host supplies the identity colour so the canvas cursor matches
+  // that user's presence chip. Upstream always derives one from a hash.
+  const supplied = collaborator?.color?.background;
+  if (supplied) {
+    return supplied;
+  }
+
   // to get more even distribution in case `id` is not uniformly distributed to
   // begin with, we hash it
   const hash = Math.abs(hashToInteger(collaborator?.id || socketId));
