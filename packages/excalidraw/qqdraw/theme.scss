@@ -1,0 +1,198 @@
+/**
+ * qqdraw brand layer for the canvas chrome.
+ *
+ * Everything here is ours. Upstream files (`css/theme.scss`, `ToolIcon.scss`, …)
+ * stay untouched so upstream merges remain mechanical — if a rule in this file
+ * stops winning, the merge is what broke, not the palette.
+ *
+ * Imported last from `index.tsx`, which is what puts these rules after
+ * upstream's component styles in the bundled stylesheet. Moving the import
+ * earlier silently loses the cascade.
+ *
+ * Direction: paper + ink + clay. The canvas background the host app sets is
+ * `#fbfaf7`, so the chrome uses warm neutrals rather than Excalidraw's cool
+ * greys, and a single earthy accent replaces the violet brand colour.
+ */
+
+.excalidraw {
+  // --- palette -------------------------------------------------------------
+  --qq-clay: #a9502a;
+  --qq-clay-deep: #7d3413;
+  --qq-clay-tint: #f4e5d9;
+  --qq-ink: #1b1917;
+  --qq-hairline: #e7dcd1;
+
+  // Used by `qqdraw/logo.tsx`.
+  --qq-mark-bg: #1b1917;
+  --qq-mark-fg: #e2a27d;
+
+  // --- brand accents -------------------------------------------------------
+  --color-primary: var(--qq-clay);
+  --color-primary-darker: #96441f;
+  --color-primary-darkest: var(--qq-clay-deep);
+  --color-primary-light: var(--qq-clay-tint);
+  --color-primary-light-darker: #eedbcb;
+  --color-primary-hover: #96441f;
+  --color-brand-hover: #96441f;
+  --color-brand-active: var(--qq-clay-deep);
+  --color-surface-primary-container: var(--qq-clay-tint);
+  --color-on-primary-container: var(--qq-clay-deep);
+  --color-logo-icon: var(--qq-clay);
+  --color-logo-text: var(--qq-ink);
+  --color-selection: var(--qq-clay);
+  --select-highlight-color: var(--qq-clay);
+  --focus-highlight-color: var(--qq-clay);
+  --color-slider-track: hsl(25, 55%, 91%);
+
+  // --- warm neutrals (match the paper canvas) ------------------------------
+  --island-bg-color: #fffdfa;
+  --default-bg-color: #fffdfa;
+  --input-bg-color: #fffdfa;
+  --input-hover-bg-color: #faf4ec;
+  --popup-secondary-bg-color: #f7f1e8;
+  --color-surface-lowest: #ffffff;
+  --color-surface-low: #f7f1e9;
+  --color-surface-mid: #f9f4ed;
+  --color-surface-high: #f1e8de;
+  --color-on-surface: var(--qq-ink);
+  --text-primary-color: var(--qq-ink);
+  --default-border-color: var(--qq-hairline);
+  --dialog-border-color: var(--qq-hairline);
+  --input-border-color: #e2d7cb;
+  --color-border-outline-variant: #dbd0c4;
+  --keybinding-color: #a4978a;
+  --avatar-border-color: var(--qq-hairline);
+
+  // --- shape ---------------------------------------------------------------
+  --border-radius-md: 0.5rem;
+  --border-radius-lg: 0.75rem;
+
+  --shadow-island: 0 1px 1px rgba(27, 25, 23, 0.04),
+    0 6px 16px -8px rgba(27, 25, 23, 0.16),
+    0 18px 40px -24px rgba(27, 25, 23, 0.2);
+
+  // --- toolbar -------------------------------------------------------------
+  .App-toolbar {
+    border: 1px solid var(--qq-hairline);
+    padding-block: 0.1875rem;
+
+    &.zen-mode {
+      border-color: transparent;
+    }
+  }
+
+  .App-toolbar__divider {
+    background-color: var(--qq-hairline);
+  }
+
+  .ToolIcon__icon {
+    border-radius: 0.5rem;
+    transition:
+      background-color 120ms ease,
+      box-shadow 120ms ease;
+  }
+
+  .ToolIcon_type_radio:checked + .ToolIcon__icon,
+  .ToolIcon_type_checkbox:checked + .ToolIcon__icon {
+    box-shadow: inset 0 0 0 1px rgba(169, 80, 42, 0.22);
+  }
+
+  // Upstream fills the glyph for "fillable" tools when selected. Our icons are
+  // stroke-only, so that fill turns the cursor and the shapes into blobs.
+  // Explicit `fill` attributes on the dots (see qqdraw/icons.tsx) still win.
+  .ToolIcon.fillable .ToolIcon_type_radio:checked + .ToolIcon__icon svg {
+    fill: none;
+  }
+
+  .ToolIcon__keybinding {
+    font-size: 0.5625rem;
+    letter-spacing: 0.01em;
+    opacity: 0.8;
+  }
+
+  // --- panels --------------------------------------------------------------
+  .Island {
+    border: 1px solid var(--qq-hairline);
+
+    &.zen-mode {
+      border-color: transparent;
+    }
+  }
+
+  // --- welcome screen wordmark --------------------------------------------
+  .qqdraw-logo {
+    .qqdraw-logo__word {
+      margin-left: 0.7rem;
+      font-family: var(--ui-font);
+      font-weight: 700;
+      line-height: 1;
+      letter-spacing: -0.02em;
+      color: var(--color-logo-text);
+    }
+
+    &.is-xs .qqdraw-logo__word {
+      font-size: 1.1rem;
+    }
+
+    &.is-small .qqdraw-logo__word {
+      font-size: 1.4rem;
+    }
+
+    &.is-normal .qqdraw-logo__word {
+      font-size: 1.8rem;
+    }
+
+    &.is-large .qqdraw-logo__word {
+      font-size: 3.4rem;
+    }
+  }
+
+  // --- dark theme ----------------------------------------------------------
+  // `.excalidraw.theme--dark` outranks the plain `.excalidraw` block above, so
+  // every token that needs a dark value has to be repeated here.
+  &.theme--dark {
+    --qq-hairline: #38322c;
+    --qq-mark-bg: #f1eae2;
+    --qq-mark-fg: var(--qq-clay);
+
+    --color-primary: #e8a17c;
+    --color-primary-darker: #f0b394;
+    --color-primary-darkest: #f7c7ac;
+    --color-primary-light: #443229;
+    --color-primary-light-darker: #503a2e;
+    --color-primary-hover: #f0b394;
+    --color-brand-hover: #f0b394;
+    --color-brand-active: #f7c7ac;
+    --color-surface-primary-container: #4a3529;
+    --color-on-primary-container: #ffdcc7;
+    --color-logo-icon: #e8a17c;
+    --color-logo-text: #efe9e2;
+    --color-selection: #e8a17c;
+    --select-highlight-color: #e8a17c;
+    --focus-highlight-color: #e8a17c;
+    --color-slider-track: hsl(24, 22%, 34%);
+
+    --island-bg-color: #232019;
+    --default-bg-color: #191714;
+    --input-bg-color: #232019;
+    --input-hover-bg-color: #2b2721;
+    --popup-secondary-bg-color: #2b2721;
+    --color-surface-lowest: #161412;
+    --color-surface-low: #1f1c17;
+    --color-surface-mid: #262219;
+    --color-surface-high: #332d25;
+    --color-on-surface: #efe9e2;
+    --text-primary-color: #efe9e2;
+    --default-border-color: var(--qq-hairline);
+    --dialog-border-color: var(--qq-hairline);
+    --input-border-color: #3a342c;
+    --color-border-outline-variant: #4a4239;
+    --keybinding-color: #8d8278;
+    --avatar-border-color: var(--qq-hairline);
+
+    .ToolIcon_type_radio:checked + .ToolIcon__icon,
+    .ToolIcon_type_checkbox:checked + .ToolIcon__icon {
+      box-shadow: inset 0 0 0 1px rgba(232, 161, 124, 0.28);
+    }
+  }
+}

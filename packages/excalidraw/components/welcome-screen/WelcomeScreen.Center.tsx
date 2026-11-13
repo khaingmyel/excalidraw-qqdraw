@@ -6,7 +6,7 @@ import { useDevice, useExcalidrawActionManager } from "../App";
 import { useTunnels } from "../../context/tunnels";
 import { HelpIcon, LoadIcon, usersIcon } from "../icons";
 import { useUIAppState } from "../../context/ui-appState";
-import { ExcalidrawLogo } from "../ExcalidrawLogo";
+import { QqdrawLogo } from "../../qqdraw/logo";
 
 const WelcomeScreenMenuItemContent = ({
   icon,
@@ -111,7 +111,7 @@ Center.displayName = "Center";
 const Logo = ({ children }: { children?: React.ReactNode }) => {
   return (
     <div className="welcome-screen-center__logo excalifont welcome-screen-decor">
-      {children || <ExcalidrawLogo withText />}
+      {children || <QqdrawLogo withText />}
     </div>
   );
 };

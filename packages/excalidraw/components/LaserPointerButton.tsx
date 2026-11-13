@@ -2,7 +2,7 @@ import "./ToolIcon.scss";
 
 import clsx from "clsx";
 import type { ToolButtonSize } from "./ToolButton";
-import { laserPointerToolIcon } from "./icons";
+import { laserPointerToolIcon } from "../qqdraw/icons";
 
 type LaserPointerIconProps = {
   title?: string;

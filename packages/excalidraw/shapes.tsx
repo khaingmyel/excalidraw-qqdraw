@@ -28,7 +28,7 @@ import {
   RectangleIcon,
   SelectionIcon,
   TextIcon,
-} from "./components/icons";
+} from "./qqdraw/icons";
 import {
   DEFAULT_ADAPTIVE_RADIUS,
   DEFAULT_PROPORTIONAL_RADIUS,

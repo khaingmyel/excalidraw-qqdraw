@@ -7,6 +7,9 @@ import polyfill from "./polyfill";
 import "./css/app.scss";
 import "./css/styles.scss";
 import "./fonts/fonts.css";
+// Brand layer: imported last so it lands after upstream's component styles in
+// the bundled stylesheet (see qqdraw/theme.scss).
+import "./qqdraw/theme.scss";
 
 import type { AppProps, ExcalidrawProps } from "./types";
 import { defaultLang } from "./i18n";

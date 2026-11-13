@@ -40,14 +40,12 @@ import {
 
 import "./Actions.scss";
 import DropdownMenu from "./dropdownMenu/DropdownMenu";
+import { EmbedIcon, mermaidLogoIcon, MagicIcon } from "./icons";
 import {
-  EmbedIcon,
   extraToolsIcon,
   frameToolIcon,
-  mermaidLogoIcon,
   laserPointerToolIcon,
-  MagicIcon,
-} from "./icons";
+} from "../qqdraw/icons";
 import { KEYS } from "../keys";
 import { useTunnels } from "../context/tunnels";
 import { CLASSES } from "../constants";
