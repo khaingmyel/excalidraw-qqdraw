@@ -119,15 +119,20 @@ const isUniqueItem = (
       return false;
     }
 
-    // detect z-index difference by checking the excalidraw elements
-    // are in order
-    return libraryItem.elements.every((libItemExcalidrawItem, idx) => {
-      return (
-        libItemExcalidrawItem.id === targetLibraryItem.elements[idx].id &&
-        libItemExcalidrawItem.versionNonce ===
-          targetLibraryItem.elements[idx].versionNonce
-      );
-    });
+    // Detect z-index difference by checking the excalidraw elements
+    // are in order.
+    //
+    // qqdraw: compare element *identity* only. `versionNonce` is unusable here
+    // because restoring a library item rewrites `version` and `versionNonce`
+    // whenever its elements predate fractional indices (`element.index`):
+    // `syncInvalidIndices` in `restoreElements` bumps the element to write the
+    // index, and `bumpVersion` randomises the nonce. So the same file restored
+    // twice then looks like two different items, and every import stacks
+    // another copy. Element ids survive restore, so they are the identity.
+    return libraryItem.elements.every(
+      (libItemExcalidrawItem, idx) =>
+        libItemExcalidrawItem.id === targetLibraryItem.elements[idx].id,
+    );
   });
 };
 
