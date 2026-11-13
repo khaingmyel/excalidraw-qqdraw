@@ -35,62 +35,54 @@ import { isElementLink } from "../element/elementLink";
 import { CANVAS_GRID } from "../qqdraw/canvas-grid";
 
 /**
- * qqdraw: a dot lattice instead of rules.
+ * qqdraw: the gallery's dot texture, drawn into the scene.
  *
- * One path for the regular dots and one for the emphasis dots, each filled
- * once. A dot grid is thousands of arcs, so filling per dot would cost far more
- * than the two composites a line grid needs.
+ * One path for the whole lattice and a single fill. A dot grid is thousands of
+ * arcs, so filling per dot would cost far more than the one composite a line
+ * grid needs. The pitch is the gallery's 24px tile rather than `gridSize`, which
+ * is the snapping lattice the rules follow — see `qqdraw/canvas-grid.ts`.
  */
 const strokeDotGrid = (
   context: CanvasRenderingContext2D,
-  gridSize: number,
-  gridStep: number,
   scrollX: number,
   scrollY: number,
   zoom: Zoom,
   width: number,
   height: number,
 ) => {
-  const offsetX = (scrollX % gridSize) - gridSize;
-  const offsetY = (scrollY % gridSize) - gridSize;
+  const pitch = CANVAS_GRID.dotPitch;
 
-  // Zoomed out, the fine lattice reads as noise; keep only the emphasis dots.
-  const showFine = gridSize * zoom.value >= CANVAS_GRID.minFineCell;
-  const boldEvery = gridStep > 1 ? gridStep * gridSize : 0;
+  // Zoomed out far enough, the dots merge into a grey wash instead of reading as
+  // paper; drop them, the way upstream drops its regular rules.
+  if (pitch * zoom.value < CANVAS_GRID.minDotCell) {
+    return;
+  }
 
-  const paint = (onlyBold: boolean, color: string, radius: number) => {
-    context.fillStyle = color;
-    context.beginPath();
+  const offsetX = (scrollX % pitch) - pitch;
+  const offsetY = (scrollY % pitch) - pitch;
+  const radius = CANVAS_GRID.dotRadius / zoom.value;
 
-    for (let x = offsetX; x < offsetX + width + gridSize * 2; x += gridSize) {
-      const boldX = boldEvery > 0 && Math.round(x - scrollX) % boldEvery === 0;
-
-      for (
-        let y = offsetY;
-        y < offsetY + height + gridSize * 2;
-        y += gridSize
-      ) {
-        const bold =
-          boldX || (boldEvery > 0 && Math.round(y - scrollY) % boldEvery === 0);
-        if (bold !== onlyBold) {
-          continue;
-        }
-
-        // `moveTo` before each arc keeps the subpaths disjoint; without it the
-        // fill joins every dot into one continuous shape.
-        context.moveTo(x + radius, y);
-        context.arc(x, y, radius, 0, Math.PI * 2);
-      }
-    }
-
-    context.fill();
-  };
+  // Land the lattice on whole scene units. The scroll offset is fractional, and
+  // a 1px-radius circle centred between pixels smears into four half-covered
+  // ones — a light grey wash instead of the gallery's crisp dot. The pitch is an
+  // integer, so rounding the first dot aligns all of them.
+  const startX = Math.round(offsetX);
+  const startY = Math.round(offsetY);
 
   context.save();
-  if (showFine) {
-    paint(false, CANVAS_GRID.dot, CANVAS_GRID.dotRadius / zoom.value);
+  context.fillStyle = CANVAS_GRID.dot;
+  context.beginPath();
+
+  for (let x = startX; x < startX + width + pitch * 2; x += pitch) {
+    for (let y = startY; y < startY + height + pitch * 2; y += pitch) {
+      // `moveTo` before each arc keeps the subpaths disjoint; without it the
+      // fill joins every dot into one continuous shape.
+      context.moveTo(x + radius, y);
+      context.arc(x, y, radius, 0, Math.PI * 2);
+    }
   }
-  paint(true, CANVAS_GRID.dot, CANVAS_GRID.dotRadiusBold / zoom.value);
+
+  context.fill();
   context.restore();
 };
 
@@ -108,16 +100,7 @@ const strokeGrid = (
   gridStyle: GridStyle,
 ) => {
   if (gridStyle === "dots") {
-    strokeDotGrid(
-      context,
-      gridSize,
-      gridStep,
-      scrollX,
-      scrollY,
-      zoom,
-      width,
-      height,
-    );
+    strokeDotGrid(context, scrollX, scrollY, zoom, width, height);
     return;
   }
 
