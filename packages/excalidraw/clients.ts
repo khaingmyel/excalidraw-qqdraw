@@ -83,7 +83,7 @@ export const renderRemoteCursors = ({
     y -= appState.offsetTop;
 
     const width = 11;
-    const height = 14;
+    const height = 16;
 
     const isOutOfBounds =
       x < 0 ||
@@ -163,48 +163,77 @@ export const renderRemoteCursors = ({
     const username = renderConfig.remotePointerUsernames.get(socketId) || "";
 
     if (!isOutOfBounds && username) {
-      context.font = "600 12px sans-serif"; // font has to be set before context.measureText()
+      // Type is set before measuring; the system stack keeps the chip native on
+      // each platform instead of falling back to a serif.
+      context.font =
+        '600 12px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif'; // font has to be set before context.measureText()
 
-      const offsetX = (isSpeaking ? x + 0 : x) + width / 2;
-      const offsetY = (isSpeaking ? y + 0 : y) + height + 2;
-      const paddingHorizontal = 5;
+      const offsetX = x + 1;
+      const offsetY = y + height + 2;
+      const paddingHorizontal = 7;
       const paddingVertical = 3;
       const measure = context.measureText(username);
       const measureHeight =
         measure.actualBoundingBoxDescent + measure.actualBoundingBoxAscent;
       const finalHeight = Math.max(measureHeight, 12);
 
-      const boxX = offsetX - 1;
-      const boxY = offsetY - 1;
-      const boxWidth = measure.width + 2 + paddingHorizontal * 2 + 2;
-      const boxHeight = finalHeight + 2 + paddingVertical * 2 + 2;
+      const boxX = offsetX;
+      const boxY = offsetY;
+      const boxWidth = measure.width + paddingHorizontal * 2;
+      const boxHeight = finalHeight + paddingVertical * 2;
+      const radius = boxHeight / 2;
+
       if (context.roundRect) {
+        // A soft drop shadow is what makes the chip sit above the diagram
+        // rather than look printed on it.
+        context.save();
+        context.shadowColor = "rgba(0, 0, 0, 0.22)";
+        context.shadowBlur = 4;
+        context.shadowOffsetY = 1;
         context.beginPath();
-        context.roundRect(boxX, boxY, boxWidth, boxHeight, 8);
+        context.roundRect(boxX, boxY, boxWidth, boxHeight, radius);
         context.fillStyle = background;
         context.fill();
+        context.restore();
+
+        context.beginPath();
+        context.roundRect(boxX, boxY, boxWidth, boxHeight, radius);
         context.strokeStyle = COLOR_WHITE;
+        context.lineWidth = 1.5;
         context.stroke();
 
         if (isSpeaking) {
           context.beginPath();
-          context.roundRect(boxX - 2, boxY - 2, boxWidth + 4, boxHeight + 4, 8);
+          context.roundRect(
+            boxX - 2,
+            boxY - 2,
+            boxWidth + 4,
+            boxHeight + 4,
+            radius + 2,
+          );
           context.strokeStyle = IS_SPEAKING_COLOR;
           context.stroke();
         }
       } else {
-        roundRect(context, boxX, boxY, boxWidth, boxHeight, 8, COLOR_WHITE);
+        roundRect(
+          context,
+          boxX,
+          boxY,
+          boxWidth,
+          boxHeight,
+          radius,
+          COLOR_WHITE,
+        );
       }
       context.fillStyle = COLOR_CHARCOAL_BLACK;
 
       context.fillText(
         username,
-        offsetX + paddingHorizontal + 1,
+        offsetX + paddingHorizontal,
         offsetY +
           paddingVertical +
           measure.actualBoundingBoxAscent +
-          Math.floor((finalHeight - measureHeight) / 2) +
-          2,
+          Math.floor((finalHeight - measureHeight) / 2),
       );
 
       // draw three vertical bars signalling someone is speaking

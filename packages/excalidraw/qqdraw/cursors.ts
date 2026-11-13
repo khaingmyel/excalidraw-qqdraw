@@ -69,8 +69,16 @@ function glyphPath(d: string): Path2D {
   return path;
 }
 
-/** Upstream's arrow, in a 11×14 box anchored at the pointer tip. */
-const arrowPath = new Path2D("M0 0 L0 14 L4 9 L11 8 Z");
+/**
+ * The pointer, in scene pixels with its tip at the origin.
+ *
+ * Upstream's silhouette is a hard triangle. This one has the small tail a
+ * hand-cursor has, and is drawn with round joins below, so it reads as a soft
+ * pointer at any zoom rather than as a shape someone drew on the board.
+ */
+const ARROW = new Path2D(
+  "M0.6 0.6 L0.6 14.6 L4.4 10.7 L6.4 15 L8.7 13.9 L6.7 9.7 L11.2 9.7 Z",
+);
 
 const SCALE = GLYPH_BOX / GRID;
 /** Pulls the glyph's ink — inset ~3.8 grid units — onto the pointer tip. */
@@ -103,41 +111,33 @@ export const drawRemoteCursor = ({
 
   if (!glyph) {
     context.translate(x, y);
+    context.lineJoin = "round";
+    context.lineCap = "round";
 
-    // Background (white outline) for the arrow.
+    // Halo, then the pointer. A soft shadow is what lifts it off a dark canvas
+    // and a busy diagram alike; without it a light cursor on a pale box has no
+    // edge. Only the halo casts it, so the fill does not double up.
+    if (!inactive) {
+      context.shadowColor = "rgba(0, 0, 0, 0.24)";
+      context.shadowBlur = 4;
+      context.shadowOffsetY = 1;
+    }
+
     context.fillStyle = COLOR_WHITE;
     context.strokeStyle = COLOR_WHITE;
-    context.lineWidth = 6;
-    context.beginPath();
-    context.moveTo(0, 0);
-    context.lineTo(0, 14);
-    context.lineTo(4, 9);
-    context.lineTo(11, 8);
-    context.closePath();
-    context.stroke();
-    context.fill();
+    context.lineWidth = 3.4;
+    context.fill(ARROW);
+    context.stroke(ARROW);
 
-    // Arrow.
+    context.shadowColor = "transparent";
+    context.shadowBlur = 0;
+    context.shadowOffsetY = 0;
+
     context.fillStyle = color;
     context.strokeStyle = color;
-    context.lineWidth = 2;
-    context.beginPath();
-    if (inactive) {
-      context.moveTo(-1, -1);
-      context.lineTo(-1, 15);
-      context.lineTo(5, 10);
-      context.lineTo(12, 9);
-      context.closePath();
-      context.fill();
-    } else {
-      context.moveTo(0, 0);
-      context.lineTo(0, 14);
-      context.lineTo(4, 9);
-      context.lineTo(11, 8);
-      context.closePath();
-      context.fill();
-      context.stroke();
-    }
+    context.lineWidth = 1.4;
+    context.fill(ARROW);
+    context.stroke(ARROW);
 
     context.restore();
     return;
