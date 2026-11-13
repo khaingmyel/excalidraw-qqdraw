@@ -33,13 +33,13 @@ Keep this list current; it is the fastest way to see what a merge must preserve.
 | 2026-11-13 | `packages/excalidraw/package.json` | Added `build:esm:watch` and `gen:types:watch` | Same as above |
 | 2026-11-13 | `packages/excalidraw/index.tsx` | Export `EXCALIDRAW_FORK = "qqdraw-fork-excalidraw-0.18.1"` | Lets the host app log the live build and pin itself to the fork at type-check time |
 | 2026-11-13 | `qqdraw/icons.tsx` | Own toolbar icon set (24px grid, stroke-only, 1.6 weight) | qqdraw's chrome must not read as Excalidraw |
-| 2026-11-13 | `qqdraw/theme.scss` | Brand tokens (paper/ink/clay), toolbar and island styling, dark variants | Same; replaces the violet accent with an earthy one that matches the host app's canvas |
+| 2026-11-13 | `qqdraw/theme.scss` | Achromatic design tokens (per `docs/design-system.md`), glass 8px toolbar, 4px controls, Carbon Dark variants | qqdraw's chrome must not read as Excalidraw, and must match the app shell |
 | 2026-11-13 | `qqdraw/logo.tsx` | Welcome-screen mark + wordmark | Drops upstream branding from the editor surface |
 | 2026-11-13 | `shapes.tsx`, `components/Actions.tsx`, `components/LaserPointerButton.tsx`, `components/welcome-screen/WelcomeScreen.Center.tsx`, `index.tsx` | Re-point icon imports; mount `qqdraw/theme.scss` last | Wiring for the three entries above |
 
 ## Brand layer
 
-Everything visual that is ours lives in `packages/excalidraw/qqdraw/`. Two rules keep it working:
+Everything visual that is ours lives in `packages/excalidraw/qqdraw/`, and follows the system documented in `docs/design-system.md` in the parent repository: achromatic chrome, 1px hairlines, 2/4/8px radii, Inter. Two rules keep it working:
 
 - `qqdraw/theme.scss` **must stay the last CSS import in `index.tsx`**. Upstream component styles are emitted earlier in the same bundle, and our overrides win on equal specificity only because they come later. Import it earlier and the build still succeeds — the app just quietly looks like Excalidraw again.
 - Dark-mode values must be repeated under `&.theme--dark` in that file, because `.excalidraw.theme--dark` outranks the plain `.excalidraw` token block.
