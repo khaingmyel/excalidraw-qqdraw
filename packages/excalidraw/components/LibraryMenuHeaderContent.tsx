@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { t } from "../i18n";
 import { useAtom } from "../editor-jotai";
 import type { LibraryItem, LibraryItems, UIAppState } from "../types";
@@ -15,6 +15,41 @@ import { isLibraryMenuOpenAtom } from "./LibraryMenu";
 import { useUIAppState } from "../context/ui-appState";
 import clsx from "clsx";
 import { useLibraryCache } from "../hooks/useLibraryItemSvg";
+
+/**
+ * Adds a saved library file to the palette.
+ *
+ * qqdraw: pulled out of the menu so the empty panel can offer it as a labelled
+ * button. An empty palette has exactly one thing to do, and hiding it behind a
+ * kebab that opens a one-item menu makes the panel look like it did not load.
+ */
+export function useLibraryImport(): () => Promise<void> {
+  const { library } = useApp();
+  const setAppState = useExcalidrawSetAppState();
+
+  return useCallback(async () => {
+    try {
+      await library.updateLibrary({
+        libraryItems: fileOpen({
+          description: "Library files",
+          // ToDo: Be over-permissive until https://bugs.webkit.org/show_bug.cgi?id=34442
+          // gets resolved. Else, iOS users cannot open `.excalidraw` files.
+          /*
+            extensions: [".json", ".excalidrawlib"],
+            */
+        }),
+        merge: true,
+        openLibraryMenu: true,
+      });
+    } catch (error: any) {
+      if (error?.name === "AbortError") {
+        console.warn(error);
+        return;
+      }
+      setAppState({ errorMessage: t("errors.importLibraryError") });
+    }
+  }, [library, setAppState]);
+}
 
 export const LibraryDropdownMenuButton: React.FC<{
   setAppState: React.Component<any, UIAppState>["setState"];
@@ -37,6 +72,7 @@ export const LibraryDropdownMenuButton: React.FC<{
   const [isLibraryMenuOpen, setIsLibraryMenuOpen] = useAtom(
     isLibraryMenuOpenAtom,
   );
+  const onLibraryImport = useLibraryImport();
 
   const renderRemoveLibAlert = () => {
     const content = selectedItems.length
@@ -76,29 +112,6 @@ export const LibraryDropdownMenuButton: React.FC<{
   const resetLabel = itemsSelected
     ? t("buttons.remove")
     : t("buttons.resetLibrary");
-
-  const onLibraryImport = async () => {
-    try {
-      await library.updateLibrary({
-        libraryItems: fileOpen({
-          description: "Library files",
-          // ToDo: Be over-permissive until https://bugs.webkit.org/show_bug.cgi?id=34442
-          // gets resolved. Else, iOS users cannot open `.excalidraw` files.
-          /*
-            extensions: [".json", ".excalidrawlib"],
-            */
-        }),
-        merge: true,
-        openLibraryMenu: true,
-      });
-    } catch (error: any) {
-      if (error?.name === "AbortError") {
-        console.warn(error);
-        return;
-      }
-      setAppState({ errorMessage: t("errors.importLibraryError") });
-    }
-  };
 
   const onLibraryExport = async () => {
     const libraryItems = itemsSelected

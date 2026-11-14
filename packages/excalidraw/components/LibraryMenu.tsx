@@ -34,7 +34,6 @@ import { getSelectedElements } from "../scene";
 import { useUIAppState } from "../context/ui-appState";
 
 import "./LibraryMenu.scss";
-import { LibraryMenuControlButtons } from "./LibraryMenuControlButtons";
 import type {
   ExcalidrawElement,
   NonDeletedExcalidrawElement,
@@ -128,9 +127,6 @@ const LibraryMenuContent = memo(
       );
     }
 
-    const showBtn =
-      libraryItemsData.libraryItems.length > 0 || pendingElements.length > 0;
-
     return (
       <LibraryMenuWrapper>
         <LibraryMenuItems
@@ -145,15 +141,6 @@ const LibraryMenuContent = memo(
           onSelectItems={onSelectItems}
           selectedItems={selectedItems}
         />
-        {showBtn && (
-          <LibraryMenuControlButtons
-            className="library-menu-control-buttons--at-bottom"
-            style={{ padding: "16px 12px 0 12px" }}
-            id={id}
-            libraryReturnUrl={libraryReturnUrl}
-            theme={theme}
-          />
-        )}
       </LibraryMenuWrapper>
     );
   },

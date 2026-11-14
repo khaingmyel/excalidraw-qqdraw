@@ -19,7 +19,10 @@ import { MIME_TYPES } from "../constants";
 import Spinner from "./Spinner";
 import { duplicateElements } from "../element/newElement";
 import { LibraryMenuControlButtons } from "./LibraryMenuControlButtons";
-import { LibraryDropdownMenu } from "./LibraryMenuHeaderContent";
+import {
+  LibraryDropdownMenu,
+  useLibraryImport,
+} from "./LibraryMenuHeaderContent";
 import {
   LibraryMenuSection,
   LibraryMenuSectionGrid,
@@ -61,6 +64,7 @@ export default function LibraryMenuItems({
 }) {
   const libraryContainerRef = useRef<HTMLDivElement>(null);
   const scrollPosition = useScrollPosition<HTMLDivElement>(libraryContainerRef);
+  const openLibraryFile = useLibraryImport();
 
   // This effect has to be called only on first render, therefore  `scrollPosition` isn't in the dependency array
   useEffect(() => {
@@ -287,53 +291,45 @@ export default function LibraryMenuItems({
         </>
 
         <>
-          {(publishedItems.length > 0 ||
-            pendingElements.length > 0 ||
-            unpublishedItems.length > 0) && (
-            <div className="library-menu-items-container__header library-menu-items-container__header--excal">
-              {t("labels.excalidrawLib")}
-            </div>
+          {/* qqdraw has no public library behind this panel, so this section
+              only exists when an imported file carried published items. A
+              header with nothing under it is worse than no header. */}
+          {publishedItems.length > 0 && (
+            <>
+              <div className="library-menu-items-container__header library-menu-items-container__header--excal">
+                {t("labels.excalidrawLib")}
+              </div>
+              <LibraryMenuSectionGrid>
+                <LibraryMenuSection
+                  itemsRenderedPerBatch={itemsRenderedPerBatch}
+                  items={publishedItems}
+                  onItemSelectToggle={onItemSelectToggle}
+                  onItemDrag={onItemDrag}
+                  onClick={onItemClick}
+                  isItemSelected={isItemSelected}
+                  svgCache={svgCache}
+                />
+              </LibraryMenuSectionGrid>
+            </>
           )}
-          {publishedItems.length > 0 ? (
-            <LibraryMenuSectionGrid>
-              <LibraryMenuSection
-                itemsRenderedPerBatch={itemsRenderedPerBatch}
-                items={publishedItems}
-                onItemSelectToggle={onItemSelectToggle}
-                onItemDrag={onItemDrag}
-                onClick={onItemClick}
-                isItemSelected={isItemSelected}
-                svgCache={svgCache}
-              />
-            </LibraryMenuSectionGrid>
-          ) : unpublishedItems.length > 0 ? (
-            <div
-              style={{
-                margin: "1rem 0",
-                display: "flex",
-                flexDirection: "column",
-                alignItems: "center",
-                justifyContent: "center",
-                width: "100%",
-                fontSize: ".9rem",
-              }}
-            >
-              {t("library.noItems")}
-            </div>
-          ) : null}
         </>
 
         {showBtn && (
           <LibraryMenuControlButtons
-            style={{ padding: "16px 0", width: "100%" }}
+            style={{ padding: "16px 0 0", width: "100%" }}
             id={id}
             libraryReturnUrl={libraryReturnUrl}
             theme={theme}
           >
-            <LibraryDropdownMenu
-              selectedItems={selectedItems}
-              onSelectItems={onSelectItems}
-            />
+            {/* An empty palette has one action, so it is named rather than
+                hidden behind a kebab that opens a one-item menu. */}
+            <button
+              type="button"
+              className="library-menu-import-button"
+              onClick={() => void openLibraryFile()}
+            >
+              {t("library.openFile")}
+            </button>
           </LibraryMenuControlButtons>
         )}
       </Stack.Col>
