@@ -2230,7 +2230,7 @@ class App extends React.Component<AppProps, AppState> {
     this.setState({ isBindingEnabled: true });
   });
 
-  private onUnload = () => {
+  private onPageHide = () => {
     this.onBlur();
   };
 
@@ -2666,7 +2666,11 @@ class App extends React.Component<AppProps, AppState> {
       }),
       addEventListener(document, EVENT.CUT, this.onCut, { passive: false }),
       addEventListener(window, EVENT.RESIZE, this.onResize, false),
-      addEventListener(window, EVENT.UNLOAD, this.onUnload, false),
+      // `unload` is deprecated, and browsers that have turned it off via
+      // Permissions Policy log a violation for the registration alone. The
+      // handler only resets space-hold state, so `pagehide` — which fires for
+      // the same departures, plus bfcache — is a straight swap for it.
+      addEventListener(window, EVENT.PAGE_HIDE, this.onPageHide, false),
       addEventListener(window, EVENT.BLUR, this.onBlur, false),
       addEventListener(
         this.excalidrawContainerRef.current,

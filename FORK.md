@@ -47,6 +47,7 @@ Keep this list current; it is the fastest way to see what a merge must preserve.
 | 2026-11-14 | `components/LibraryMenuItems.tsx`, `components/LibraryMenuHeaderContent.tsx` | The empty palette renders a labelled "Open a library file" button; the import action moved into a `useLibraryImport` hook so the menu and the button share it | qqdraw's library is import-only, and an empty palette has exactly one action. Behind a kebab it became a one-item menu and the panel looked like it had not loaded |
 | 2026-11-14 | `components/LibraryMenu.tsx` | Dropped the trailing `LibraryMenuControlButtons` row (it rendered no children) | That row was the wrapper for the removed "browse libraries" button, so it emitted 16px of padding and a hairline over nothing |
 | 2026-11-14 | `locales/en.json` | New `library.openFile`; `library.hint_emptyLibrary` no longer tells the reader to use the public repository | That repository button does not exist in this fork, so the hint pointed at a control nobody can see. The hint is English-only copy now; other locales fall back to the English key only if they lack it |
+| 2026-12-08 | `components/App.tsx`, `constants.ts` | The editor's `unload` listener is now `pagehide` (new `EVENT.PAGE_HIDE`), because `unload` is deprecated and blocked by Permissions Policy, which logs a violation for the registration alone | The handler only resets space-hold state, so `pagehide` covers the same departures (plus bfcache) without the violation. `EVENT.UNLOAD` stays for `excalidraw-app`, which we do not ship |
 
 ## Brand layer
 
